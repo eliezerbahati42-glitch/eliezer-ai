@@ -1,0 +1,21 @@
+name: APK
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: unzip -o eliezer-projet.zip && gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk ELIEZER-AI.apk
+      - run: gh release create v1.0.0-${{ github.run_number }} ELIEZER-AI.apk --title "ELIEZER AI 1.0.0 (test)" --notes "APK de test"
+        env:
+          GH_TOKEN: ${{ github.token }}
